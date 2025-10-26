@@ -1,0 +1,468 @@
+{
+  "info": {
+    "_postman_id": "b5e8d5a0-5f1d-4e3c-8b7c-9a5e6b4c8d7e",
+    "name": "Sensor Data Processing API",
+    "description": "Collection for testing the Sensor Data Processing Microservice Architecture",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "auth_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.environment.set(\"auth_token\", jsonData.token);",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response has token\", function () {",
+                  "    pm.expect(jsonData.token).to.exist;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"admin\",\n    \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Authenticate and get JWT token"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Microservice A - Sensor Configuration",
+      "item": [
+        {
+          "name": "Get Temperature Sensor Configuration",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/api/v1/config",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "v1",
+                "config"
+              ]
+            },
+            "description": "Get the current configuration of the temperature sensor"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Temperature Sensor Frequency",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"frequency\": 2\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/v1/config",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "v1",
+                "config"
+              ]
+            },
+            "description": "Update the frequency of the temperature sensor"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Humidity Sensor Configuration",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8082/api/v1/config",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8082",
+              "path": [
+                "api",
+                "v1",
+                "config"
+              ]
+            },
+            "description": "Get the current configuration of the humidity sensor"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Humidity Sensor Frequency",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"frequency\": 5\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8082/api/v1/config",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8082",
+              "path": [
+                "api",
+                "v1",
+                "config"
+              ]
+            },
+            "description": "Update the frequency of the humidity sensor"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Microservice B - Sensor Data",
+      "item": [
+        {
+          "name": "Get Sensor Data by ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auth_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/sensor-data/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sensor-data",
+                "1"
+              ]
+            },
+            "description": "Get a specific sensor data record by ID"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Sensor Data by Filter",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auth_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/sensor-data?sensor_type=temperature&page=1&page_size=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sensor-data"
+              ],
+              "query": [
+                {
+                  "key": "sensor_type",
+                  "value": "temperature"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Get sensor data records filtered by sensor type"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Sensor Data by Time Range",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auth_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/sensor-data?start_time=2023-01-01T00:00:00Z&end_time=2023-12-31T23:59:59Z&page=1&page_size=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sensor-data"
+              ],
+              "query": [
+                {
+                  "key": "start_time",
+                  "value": "2023-01-01T00:00:00Z"
+                },
+                {
+                  "key": "end_time",
+                  "value": "2023-12-31T23:59:59Z"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Get sensor data records filtered by time range"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Sensor Data",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auth_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"sensor_value\": 25.5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/sensor-data/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sensor-data",
+                "1"
+              ]
+            },
+            "description": "Update a specific sensor data record"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Sensor Data by ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auth_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/sensor-data/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sensor-data",
+                "1"
+              ]
+            },
+            "description": "Delete a specific sensor data record"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Sensor Data by Filter",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auth_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"sensor_type\": \"temperature\",\n    \"start_time\": \"2023-01-01T00:00:00Z\",\n    \"end_time\": \"2023-01-31T23:59:59Z\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/sensor-data/filter",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sensor-data",
+                "filter"
+              ]
+            },
+            "description": "Delete sensor data records by filter criteria"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "API Key Authentication",
+      "item": [
+        {
+          "name": "Get Sensor Data with API Key",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/sensor-data?api_key=your_api_key_here&sensor_type=temperature&page=1&page_size=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sensor-data"
+              ],
+              "query": [
+                {
+                  "key": "api_key",
+                  "value": "your_api_key_here"
+                },
+                {
+                  "key": "sensor_type",
+                  "value": "temperature"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Get sensor data using API key authentication"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
